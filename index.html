@@ -12,9 +12,39 @@
     <meta property="og:image" content="/hero-screenshot.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/hero-screenshot.png" />
+    <script>
+      // Temporary Pages launch trace. Only fixed labels, never send launch data.
+      (() => {
+        if (location.hostname !== 'granit1846.github.io' ||
+            Date.now() >= Date.parse('2026-12-17T19:15:00Z') ||
+            !/Android/i.test(navigator.userAgent)) return;
+        const mark = stage => {
+          fetch('https://zjagjauwmpuzcwzidhkn.supabase.co/auth/v1/.well-known/jwks.json?lb_probe=' + stage, {
+            mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+            cache: 'no-store', keepalive: true
+          }).catch(() => {});
+        };
+        mark(window.WebViewHandler ? 'html_handler' : 'html_plain');
+        window.addEventListener('error', event => {
+          if (event.target?.src === 'https://st.max.ru/js/max-web-app.js') mark('sdk_load_error');
+        }, true);
+        window.addEventListener('lb-after-ready', () => {
+          mark(!window.WebApp ? 'sdk_missing' : !window.WebApp.initData ? 'sdk_no_data' :
+            window.WebViewHandler ? 'sdk_data_handler' : 'sdk_data_plain');
+        }, { once: true });
+        const observer = new MutationObserver(() => {
+          if (!document.getElementById('root')?.firstElementChild) return;
+          observer.disconnect();
+          mark('render');
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+        setTimeout(() => observer.disconnect(), 15000);
+      })();
+    </script>
     <script src="https://st.max.ru/js/max-web-app.js"></script>
     <!-- MAX mobile shows "Техническая заминка" if ready() comes late; signal it before the app bundle loads. -->
     <script>try { window.WebApp && window.WebApp.ready && window.WebApp.ready(); } catch (e) {}</script>
+    <script>window.dispatchEvent(new Event('lb-after-ready'));</script>
     <script src="/js/telegram-web-app.js" defer></script>
   </head>
   <body>
